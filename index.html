@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Creating a Great First Impression — Shampooing for Success</title>
+<style>
+  :root{
+    --fg:#0b0b0c; --bg:#ffffff; --muted:#4b4e53; --border:#dcdcdc;
+    --accent:#98c7d6;
+    --p1:#EAF6FB; --p2:#F5FAF4; --p3:#FFF7E8; --p4:#F4F4FF; --p5:#FFF0F2; --p6:#EEF7F2;
+    --radius:16px; --gap:16px;
+  }
+  html,body{height:100%;}
+  body{margin:0; font-family:"Perpetua", Georgia, serif; color:var(--fg); background:var(--bg); line-height:1.6;}
+  .bg{position:fixed; inset:0; pointer-events:none; z-index:0;
+    background-image:
+      radial-gradient(1200px 600px at 10% 10%, rgba(152,199,214,.12), transparent 60%),
+      radial-gradient(900px 600px at 90% 85%, rgba(152,199,214,.10), transparent 55%),
+      repeating-linear-gradient(135deg, rgba(0,0,0,.03) 0 1px, transparent 1px 20px);
+    opacity:.8;}
+  .waves{position:absolute; left:0; right:0; top:0; height:120px; z-index:0; opacity:.6;}
+  .waves::before,.waves::after{content:""; position:absolute; inset:0; background:
+      radial-gradient(100% 80% at 0% 0%, rgba(152,199,214,.22), transparent 60%),
+      radial-gradient(100% 80% at 100% 0%, rgba(152,199,214,.18), transparent 60%);
+    clip-path: polygon(0 60%, 15% 50%, 30% 58%, 45% 48%, 60% 60%, 75% 50%, 90% 58%, 100% 52%, 100% 0, 0 0);
+  }
+  .waves::after{transform:translateY(12px); opacity:.5;}
+  .wrap{position:relative; z-index:1; width:min(1140px,100%); margin:0 auto;
+    padding:clamp(14px,2.5vw,28px); display:grid; gap:var(--gap);}
+  header{border:1px solid var(--border); border-radius:var(--radius); background:rgba(255,255,255,.92); backdrop-filter:blur(3px); padding:20px; position:relative; overflow:hidden;}
+  header .waves{height:100px;}
+  h1,h2,h3{font-family:"Alta-Regular", Georgia, serif; font-weight:400; margin:0 0 6px 0;}
+  h1{font-size:clamp(24px,3.4vw,36px);} h2{font-size:clamp(18px,2.2vw,24px);} h3{font-size:18px;}
+  .muted{color:var(--muted); font-size:14px;}
+  .panel{border:1px solid var(--border); border-radius:var(--radius); background:#fff; padding:14px;}
+  .cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:var(--gap);}
+  .card{border:1px solid var(--border); border-radius:var(--radius); background:var(--p1); padding:14px; position:relative; overflow:hidden; transition:transform .25s, box-shadow .25s;}
+  .card:hover{transform:translateY(-4px); box-shadow:0 10px 20px rgba(0,0,0,.08);}
+  .card.p2{background:var(--p2);} .card.p3{background:var(--p3);} .card.p4{background:var(--p4);} .card.p5{background:var(--p5);} .card.p6{background:var(--p6);}
+
+  .tabs{display:flex; gap:8px; flex-wrap:wrap;}
+  .tab{flex:1 1 200px; display:flex; align-items:center; justify-content:center; gap:10px; padding:10px 14px; border:1px solid var(--border);
+       border-radius:12px; background:#fafafa; cursor:pointer; user-select:none; transition:transform .2s, box-shadow .2s;}
+  .tab:hover{transform:translateY(-2px); box-shadow:0 6px 14px rgba(0,0,0,.08);}
+  .tab.active{background:#fff; outline:2px solid var(--accent);}
+  .views{position:relative;} .view{display:none; animation:fade .25s ease;} .view.active{display:block;}
+  @keyframes fade{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;}}
+
+  .timeline{display:grid; grid-template-columns:repeat(5,1fr); gap:10px;}
+  .step{border:1px solid var(--border); border-radius:12px; background:#fff; padding:10px; text-align:center; cursor:pointer; position:relative;}
+  .step.active{outline:2px solid var(--accent);} .step .num{display:inline-block; width:24px; height:24px; line-height:24px; border-radius:50%; border:1px solid var(--border); margin-bottom:6px;}
+
+  .two{display:grid; grid-template-columns:1fr 1fr; gap:12px;} @media(max-width:900px){.two{grid-template-columns:1fr;}}
+  .bucket{border:2px dashed var(--border); border-radius:12px; min-height:120px; padding:10px; background:#fafafa;}
+  .bubble{display:inline-block; margin:6px; padding:6px 10px; border:1px solid var(--border); border-radius:999px; background:#fff; cursor:grab; user-select:none;}
+  .bubble.drag{opacity:.6;}
+
+  .controls{display:flex; gap:8px; flex-wrap:wrap; align-items:center;}
+  .btn{font:inherit; background:#111; color:#fff; border:0; border-radius:12px; padding:8px 12px; cursor:pointer;}
+  input[type="range"]{width:200px;}
+  .pill{display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border:1px solid var(--border); border-radius:999px; background:#fff; font-size:13px;}
+
+  .flash{display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px;}
+  .flash .card{cursor:pointer;} .flash .back{display:none;} .flash .card.active .front{display:none;} .flash .card.active .back{display:block;}
+
+  .checklist{display:grid; gap:10px;} .check{display:flex; gap:10px; align-items:center; padding:10px 12px; border:1px solid var(--border); border-radius:12px; background:#fff;}
+  .progress{width:100%; height:10px; background:#f0f0f0; border-radius:999px; overflow:hidden; border:1px solid var(--border);} .bar{height:100%; width:0%; background:var(--accent); transition:width .35s;}
+  .row{display:flex; align-items:center; justify-content:space-between; gap:12px;}
+  .mutedSmall{font-size:12px; color:var(--muted);}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<div class="wrap">
+  <header>
+    <div class="waves"></div>
+    <h1>Creating a Great First Impression — Shampooing for Success</h1>
+    <p class="muted">For hair professionals & apprentices. Focused on the <strong>first five minutes</strong> and the <strong>shampooing experience</strong>: communication, body language, sensory comfort, and British Values — in your brand style (Alta-Regular headings, Perpetua body, black text, pastel cards).</p>
+  </header>
+
+  <section class="panel">
+    <div class="tabs">
+      <div class="tab active" data-target="#t-why">Why It Matters</div>
+      <div class="tab" data-target="#t-first5">The First 5 Minutes</div>
+      <div class="tab" data-target="#t-communicate">Communication at the Basin</div>
+      <div class="tab" data-target="#t-sensory">Sensory Experience</div>
+      <div class="tab" data-target="#t-bv">British Values</div>
+      <div class="tab" data-target="#t-quiz">Quick Quiz</div>
+    </div>
+    <div class="views">
+      <div class="view active" id="t-why">
+        <div class="cards flash">
+          <div class="card p1 frontback">
+            <div class="front"><strong>Trust & Comfort</strong><br><span class="mutedSmall">Flip me</span></div>
+            <div class="back"><strong>Trust & Comfort</strong><br>A calm, confident start lowers anxiety before water contact and scalp touch.</div>
+          </div>
+          <div class="card p4 frontback">
+            <div class="front"><strong>Professionalism</strong><br><span class="mutedSmall">Flip me</span></div>
+            <div class="back"><strong>Professionalism</strong><br>Uniform, posture, tone and hygiene signal quality before any technique.</div>
+          </div>
+          <div class="card p6 frontback">
+            <div class="front"><strong>Repeat Business</strong><br><span class="mutedSmall">Flip me</span></div>
+            <div class="back"><strong>Repeat Business</strong><br>Positive first impressions increase rebooking and recommendations.</div>
+          </div>
+          <div class="card p3 frontback">
+            <div class="front"><strong>Shampoo Sets the Tone</strong><br><span class="mutedSmall">Flip me</span></div>
+            <div class="back"><strong>Shampoo Sets the Tone</strong><br>Comfort at the basin shapes how the client feels about the whole service.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="view" id="t-first5">
+        <div class="cards">
+          <div class="card p2">
+            <h3>Tap through the first five minutes</h3>
+            <div class="timeline" id="timeline">
+              <div class="step active" data-tip="Smile, eye contact, open posture."><div class="num">1</div>Greeting & posture</div>
+              <div class="step" data-tip="Confirm name and booked service."><div class="num">2</div>Confirm service</div>
+              <div class="step" data-tip="Check scalp/comfort briefly & discreetly."><div class="num">3</div>Pre‑wash check</div>
+              <div class="step" data-tip="Lead smoothly to basin, secure cape, adjust chair/neck rest."><div class="num">4</div>Transition to basin</div>
+              <div class="step" data-tip="Explain steps, invite preferences (quiet chat, products)."><div class="num">5</div>Explain what you’ll do</div>
+            </div>
+            <p id="timelineOut" class="muted">Start: a relaxed greeting sets everything up.</p>
+          </div>
+          <div class="card p5">
+            <h3>Body language & tone (hover tips)</h3>
+            <ul>
+              <li title="Friendly tone, natural pace.">Warm tone</li>
+              <li title="Stand tall, uncrossed arms.">Open posture</li>
+              <li title="Keep movements smooth and deliberate.">Calm movements</li>
+              <li title="Respect personal space and preference for quiet.">Respectful space</li>
+            </ul>
+            <p class="pill">Tip: Silence is fine — offer quiet appointments and honour the request.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="view" id="t-communicate">
+        <div class="cards">
+          <div class="card p3">
+            <h3>Sort conversation bubbles</h3>
+            <div class="two">
+              <div>
+                <h4>Conversation bubbles</h4>
+                <div id="pool"></div>
+              </div>
+              <div>
+                <div class="two">
+                  <div><h4>👍 Good impression</h4><div id="good" class="bucket"></div></div>
+                  <div><h4>👎 Poor impression</h4><div id="poor" class="bucket"></div></div>
+                </div>
+                <div style="margin-top:10px;"><button class="btn" id="checkSort">Check</button> <span id="sortScore" class="muted"></span></div>
+              </div>
+            </div>
+          </div>
+          <div class="card p6">
+            <h3>Polite redirection</h3>
+            <div class="controls">
+              <label class="muted">If client raises…</label>
+              <select id="redirSel">
+                <option>Gossip about others</option>
+                <option>Politics</option>
+                <option>Very personal questions</option>
+                <option>Religious debates</option>
+              </select>
+              <button class="btn" id="redirBtn">Create response</button>
+            </div>
+            <p id="redirOut" class="muted">Choose a topic to get a respectful redirect.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="view" id="t-sensory">
+        <div class="cards">
+          <div class="card p1">
+            <h3>Comfort controls</h3>
+            <div class="controls">
+              <label>Water temp</label><input type="range" id="temp" min="0" max="100" value="38">
+              <label>Pressure</label><input type="range" id="pressure" min="0" max="10" value="6">
+              <label>Neck support</label><input type="range" id="neck" min="0" max="10" value="7">
+              <button class="btn" id="comfortBtn">Assess</button>
+            </div>
+            <p id="comfortOut" class="muted">Adjust controls and tap “Assess”.</p>
+          </div>
+          <div class="card p4">
+            <h3>Finishing touches</h3>
+            <ul>
+              <li>Gently towel dry, avoid face/ears; check comfort.</li>
+              <li>Offer quiet or music; reduce bright lights if requested.</li>
+              <li>Explain product choice briefly; avoid over‑selling at the basin.</li>
+            </ul>
+            <p class="pill">Small comforts → big impressions.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="view" id="t-bv">
+        <div class="cards flash" id="bvFlash">
+          <div class="card p2 frontback">
+            <div class="front"><strong>Democracy</strong><br><span class="mutedSmall">Flip me</span></div>
+            <div class="back"><strong>Democracy</strong><br>Invite preferences (quiet chat/water temp) and act on feedback.</div>
+          </div>
+          <div class="card p6 frontback">
+            <div class="front"><strong>Individual Liberty</strong><br><span class="mutedSmall">Flip me</span></div>
+            <div class="back"><strong>Individual Liberty</strong><br>Respect choices (no head massage, fragrance‑free products).</div>
+          </div>
+          <div class="card p4 frontback">
+            <div class="front"><strong>Rule of Law</strong><br><span class="mutedSmall">Flip me</span></div>
+            <div class="back"><strong>Rule of Law</strong><br>Follow hygiene & safety rules at the basin, consistently.</div>
+          </div>
+          <div class="card p3 frontback">
+            <div class="front"><strong>Mutual Respect & Tolerance</strong><br><span class="mutedSmall">Flip me</span></div>
+            <div class="back"><strong>Respect & Tolerance</strong><br>Neutral topics, inclusive language, adapt to needs.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="view" id="t-quiz">
+        <div class="cards">
+          <div class="card p5">
+            <h3>Quick quiz — First impressions & shampooing</h3>
+            <p><strong>Q1:</strong> Best opener at the basin?</p>
+            <button class="btn q" data-q="1" data-a="correct">“Hi [Name], comfortable here? Water temp okay?”</button>
+            <button class="btn q" data-q="1" data-a="wrong">“Big plans tonight?”</button>
+            <button class="btn q" data-q="1" data-a="wrong">Ignore and start washing</button>
+            <p id="q1" class="muted"></p>
+            <hr>
+            <p><strong>Q2:</strong> Client raises politics mid‑wash. You…</p>
+            <button class="btn q" data-q="2" data-a="wrong">Share your view politely</button>
+            <button class="btn q" data-q="2" data-a="correct">Redirect to neutral topics respectfully</button>
+            <button class="btn q" data-q="2" data-a="wrong">Say nothing and hope it ends</button>
+            <p id="q2" class="muted"></p>
+            <hr>
+            <p><strong>Q3:</strong> Water feels hot to the client. You…</p>
+            <button class="btn q" data-q="3" data-a="correct">Apologise, cool it down, check comfort</button>
+            <button class="btn q" data-q="3" data-a="wrong">Explain it’s standard temp</button>
+            <button class="btn q" data-q="3" data-a="wrong">Carry on to save time</button>
+            <p id="q3" class="muted"></p>
+            <hr>
+            <p><strong>Q4:</strong> Best sign‑off from the basin?</p>
+            <button class="btn q" data-q="4" data-a="correct">“All good? Any change to pressure or products for next time?”</button>
+            <button class="btn q" data-q="4" data-a="wrong">“Finally, that’s done!”</button>
+            <button class="btn q" data-q="4" data-a="wrong">No sign‑off</button>
+            <p id="q4" class="muted"></p>
+          </div>
+          <div class="card p6">
+            <h3>First Impression Checklist</h3>
+            <div class="row"><span class="muted" id="progText">0% complete</span></div>
+            <div class="progress"><div class="bar" id="bar"></div></div>
+            <div class="checklist" id="checklist"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>Interactive infographic · Brand‑aligned muted design · Works on GitHub Pages & Genially</footer>
+</div>
+
+<script>
+  document.querySelectorAll('.tab').forEach(t => {
+    t.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      t.classList.add('active'); document.querySelector(t.dataset.target).classList.add('active');
+    });
+  });
+  document.querySelectorAll('.frontback').forEach(card=>card.addEventListener('click',()=>card.classList.toggle('active')));
+
+  const tips=[
+    "Start: a relaxed greeting sets everything up.",
+    "Confirming the booked service builds confidence and avoids surprises.",
+    "A quick, discreet pre-wash check prevents discomfort later.",
+    "Smooth transition to the basin shows control and care.",
+    "Explaining what you’ll do reduces anxiety and invites preferences."
+  ];
+  document.querySelectorAll('#timeline .step').forEach((s,i)=>{
+    s.addEventListener('click',()=>{
+      document.querySelectorAll('#timeline .step').forEach(x=>x.classList.remove('active'));
+      s.classList.add('active');
+      document.getElementById('timelineOut').textContent = tips[i];
+    });
+  });
+
+  const GOOD=["Water temp okay?","Any neck or pressure preferences?","Would you like a quiet wash?","I’ll explain what I’m using.","How’s that pressure?"];
+  const POOR=["Let’s talk politics!","Gossip about clients","Ignore discomfort","Push products hard","Personal questions"];
+  const ALL=[...GOOD.map(t=>({t,ok:true})), ...POOR.map(t=>({t,ok:false}))].sort(()=>Math.random()-0.5);
+  const pool=document.getElementById('pool');
+  ALL.forEach(({t})=>{ const el=document.createElement('span'); el.className='bubble'; el.textContent=t; el.draggable=true;
+    el.addEventListener('dragstart',e=>{el.classList.add('drag'); e.dataTransfer.setData('text/plain', t);});
+    el.addEventListener('dragend',()=>el.classList.remove('drag')); pool.appendChild(el); });
+  function setupBucket(id){ const b=document.getElementById(id); b.addEventListener('dragover',e=>e.preventDefault());
+    b.addEventListener('drop',e=>{e.preventDefault(); const t=e.dataTransfer.getData('text/plain');
+      const el=[...document.querySelectorAll('.bubble')].find(x=>x.textContent===t); if(el) b.appendChild(el); }); }
+  setupBucket('good'); setupBucket('poor');
+  document.getElementById('checkSort').addEventListener('click',()=>{
+    function scoreBucket(id, ok){ return [...document.getElementById(id).querySelectorAll('.bubble')].filter(x=>ALL.find(y=>y.t===x.textContent).ok===ok).length; }
+    const correct = scoreBucket('good',true)+scoreBucket('poor',false);
+    const total = [...document.querySelectorAll('.bubble')].length;
+    document.getElementById('sortScore').textContent = 'Score: '+correct+' / '+total+' correctly placed';
+  });
+
+  document.getElementById('redirBtn').addEventListener('click',()=>{
+    const k=document.getElementById('redirSel').value;
+    const MAP={
+      "Gossip about others":"“I keep client conversations private — shall we chat about comfort or music instead?”",
+      "Politics":"“I try to keep salon chat neutral so everyone feels comfortable — how about travel or music?”",
+      "Very personal questions":"“I’d rather keep things professional — can I check the water temp for you?”",
+      "Religious debates":"“We welcome everyone here — let’s keep it neutral. How’s the pressure so far?”"
+    };
+    document.getElementById('redirOut').textContent = MAP[k];
+  });
+
+  document.getElementById('comfortBtn').addEventListener('click',()=>{
+    const t=+document.getElementById('temp').value;
+    const p=+document.getElementById('pressure').value;
+    const n=+document.getElementById('neck').value;
+    let msg = "Comfort: ";
+    let score=0;
+    if(t>=35 && t<=40){score++;} else {msg += (t<35?"water a bit cool; ":"water a bit hot; ");}
+    if(p>=5 && p<=7){score++;} else {msg += (p<5?"pressure low; ":"pressure high; ");}
+    if(n>=6 && n<=9){score++;} else {msg += (n<6?"neck support low; ":"neck too rigid; ");}
+    document.getElementById('comfortOut').textContent = (score===3? "Comfort: ✅ Looks great — keep checking in." : msg.trim());
+  });
+
+  document.querySelectorAll('.q').forEach(btn=>btn.addEventListener('click',()=>{
+    const q=btn.dataset.q, a=btn.dataset.a; const out=document.getElementById('q'+q);
+    out.textContent = (a==='correct')? '✅ Correct' : '❌ Not quite — consider comfort, neutrality, and clarity.';
+  }));
+
+  const ITEMS=[
+    'Uniform tidy & hands washed',
+    'Warm greeting & open posture',
+    'Confirm service before moving to basin',
+    'Adjust neck rest & check water temperature',
+    'Neutral topics or quiet if preferred',
+    'Polite redirection for sensitive topics',
+    'Comfort check before leaving the basin'
+  ];
+  const KEY='first_impression_basin_check_v1'; const list=document.getElementById('checklist'); const bar=document.getElementById('bar'); const prog=document.getElementById('progText');
+  function renderChecklist(){
+    const saved=JSON.parse(localStorage.getItem(KEY)||'[]'); list.innerHTML='';
+    ITEMS.forEach((t,i)=>{ const row=document.createElement('div'); row.className='check';
+      const box=document.createElement('input'); box.type='checkbox'; box.id='c'+i; box.checked=!!saved[i];
+      box.addEventListener('change',saveChecklist); row.appendChild(box);
+      const lab=document.createElement('label'); lab.htmlFor='c'+i; lab.textContent=t; row.appendChild(lab); list.appendChild(row); });
+    updateChecklist();
+  }
+  function saveChecklist(){ const boxes=[...list.querySelectorAll('input[type="checkbox"]')].map(b=>b.checked); localStorage.setItem(KEY, JSON.stringify(boxes)); updateChecklist(); }
+  function updateChecklist(){ const boxes=[...list.querySelectorAll('input[type="checkbox"]')]; const checked=boxes.filter(b=>b.checked).length; const pct=Math.round((checked/boxes.length)*100); bar.style.width=pct+'%'; prog.textContent=pct+'% complete'; }
+  renderChecklist();
+</script>
+</body>
+</html>
